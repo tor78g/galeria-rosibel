@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ubicación de Mesas - Rossibel Alejandra | Bosque Encantado</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #020d0a;
+            --bg-forest: #041e16;
+            --gold-accent: #fde68a;
+            --gold-border: rgba(253, 230, 138, 0.45);
+            --mint: #6ee7b7;
+            --emerald-soft: rgba(16, 185, 129, 0.16);
+            --text-light: #ecfdf5;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background:
+                radial-gradient(ellipse 65% 45% at 50% 18%, rgba(16, 185, 129, 0.16) 0%, transparent 70%),
+                linear-gradient(180deg, #031711 0%, #06261c 50%, #020d0a 100%);
+            color: var(--text-light);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            padding: 20px 14px 60px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .fireflies {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image:
+                radial-gradient(circle at 14% 20%, rgba(254, 240, 138, 0.25) 2px, transparent 4px),
+                radial-gradient(circle at 84% 16%, rgba(110, 231, 183, 0.24) 2px, transparent 4px),
+                radial-gradient(circle at 76% 74%, rgba(254, 240, 138, 0.2) 2px, transparent 4px),
+                radial-gradient(circle at 20% 82%, rgba(110, 231, 183, 0.22) 2px, transparent 4px);
+            animation: twinkle 5s ease-in-out infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.45; }
+            100% { opacity: 1; }
+        }
+
+        .container {
+            max-width: 1040px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        header {
+            text-align: center;
+            padding: 16px 10px 22px;
+            border-bottom: 1px solid rgba(110, 231, 183, 0.28);
+            margin-bottom: 22px;
+        }
+
+        header h1 {
+            font-family: 'Cinzel', serif;
+            color: #f0fdf4;
+            font-size: clamp(1.75rem, 4.2vw, 2.65rem);
+            letter-spacing: 3px;
+            text-shadow: 0 2px 18px rgba(16, 185, 129, 0.35);
+        }
+
+        header p {
+            color: var(--mint);
+            font-size: 0.88rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-top: 6px;
+        }
+
+        /* Buscador */
+        .search-box {
+            background: rgba(4, 30, 22, 0.88);
+            border: 1px solid rgba(110, 231, 183, 0.32);
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+        }
+
+        .search-box label {
+            display: block;
+            font-family: 'Cinzel', serif;
+            color: var(--gold-accent);
+            font-size: 1.02rem;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .search-input-wrap {
+            max-width: 540px;
+            margin: 0 auto;
+        }
+
+        .search-input-wrap input {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 12px;
+            border: 1.5px solid var(--mint);
+            background: #02110c;
+            color: #f0fdf4;
+            font-size: 1rem;
+            outline: none;
+            transition: box-shadow 0.2s, border-color 0.2s;
+        }
+
+        .search-input-wrap input:focus {
+            border-color: var(--gold-accent);
+            box-shadow: 0 0 16px rgba(110, 231, 183, 0.3);
+        }
+
+        .search-results {
+            max-width: 540px;
+            margin: 12px auto 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .result-item {
+            background: rgba(6, 78, 59, 0.72);
+            border: 1px solid rgba(110, 231, 183, 0.45);
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.15s, background 0.15s;
+        }
+
+        .result-item:hover {
+            transform: translateY(-2px);
+            background: rgba(4, 120, 87, 0.85);
+        }
+
+        .result-badge {
+            background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+            color: #ecfdf5;
+            border: 1px solid var(--mint);
+            font-weight: 700;
+            padding: 6px 13px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            white-space: nowrap;
+        }
+
+        /* Plano del Salón */
+        .salon-wrapper {
+            background: rgba(2, 15, 11, 0.88);
+            border: 1px solid rgba(110, 231, 183, 0.28);
+            border-radius: 22px;
+            padding: 20px 16px;
+            margin-bottom: 24px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
+        }
+
+        .salon-title {
+            text-align: center;
+            font-family: 'Cinzel', serif;
+            color: var(--gold-accent);
+            margin-bottom: 6px;
+            font-size: 1.15rem;
+            letter-spacing: 2px;
+        }
+
+        .salon-hint {
+            text-align: center;
+            font-size: 0.82rem;
+            color: #a7f3d0;
+            margin-bottom: 18px;
+        }
+
+        .salon-map {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .zone-back {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            border: 1px dashed rgba(110, 231, 183, 0.3);
+            border-radius: 14px;
+            padding: 12px 16px;
+            background: rgba(4, 30, 22, 0.45);
+        }
+
+        .dj-booth {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 78, 59, 0.55));
+            border: 1px solid var(--mint);
+            border-radius: 12px;
+            padding: 10px 22px;
+            font-family: 'Cinzel', serif;
+            color: var(--gold-accent);
+            font-size: 0.9rem;
+            letter-spacing: 1.5px;
+            text-align: center;
+        }
+
+        .main-hall {
+            display: grid;
+            grid-template-columns: 1fr auto 1.25fr;
+            gap: 14px;
+            align-items: stretch;
+        }
+
+        .hall-wing {
+            border: 1px dashed rgba(110, 231, 183, 0.3);
+            border-radius: 16px;
+            padding: 14px;
+            background: rgba(4, 30, 22, 0.42);
+        }
+
+        .zone-label {
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 1.6px;
+            color: var(--mint);
+            margin-bottom: 12px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .grid-left-4 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .grid-right-6 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .aisle-center {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 8px 4px;
+            color: rgba(167, 243, 208, 0.65);
+            font-size: 0.72rem;
+            letter-spacing: 2px;
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            text-transform: uppercase;
+        }
+
+        .entrance-row {
+            display: grid;
+            grid-template-columns: 1fr 1.6fr;
+            gap: 14px;
+            align-items: stretch;
+        }
+
+        .glass-door {
+            border: 1.5px solid var(--mint);
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(3, 23, 17, 0.85));
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .glass-door strong {
+            font-family: 'Cinzel', serif;
+            color: var(--mint);
+            font-size: 0.95rem;
+            letter-spacing: 1.5px;
+        }
+
+        .glass-door span {
+            font-size: 0.78rem;
+            color: #d1fae5;
+            margin-top: 5px;
+        }
+
+        .entrance-right-round {
+            border: 1px dashed rgba(110, 231, 183, 0.32);
+            border-radius: 16px;
+            padding: 14px;
+            background: rgba(4, 30, 22, 0.35);
+        }
+
+        .round-grid {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        /* Spotlight */
+        .salon-map.has-selection .table-card:not(.active) {
+            opacity: 0.45;
+            transform: scale(0.98);
+        }
+
+        .table-card {
+            background: #031a13;
+            border: 1px solid rgba(110, 231, 183, 0.35);
+            color: var(--text-light);
+            padding: 12px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .table-rect {
+            border-radius: 10px;
+        }
+
+        .table-round {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: default;
+            opacity: 0.72;
+            border-style: dashed;
+        }
+
+        .table-rect:hover {
+            border-color: var(--gold-accent);
+            opacity: 1 !important;
+            transform: scale(1.03);
+        }
+
+        .table-card.active {
+            opacity: 1 !important;
+            background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+            color: #ffffff;
+            border: 2px solid var(--gold-accent);
+            box-shadow: 0 0 24px rgba(110, 231, 183, 0.55);
+            transform: scale(1.06);
+            z-index: 5;
+        }
+
+        .table-card.active .table-sub {
+            color: var(--gold-accent);
+            font-weight: 700;
+        }
+
+        .table-num {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 0.92rem;
+        }
+
+        .table-sub {
+            font-size: 0.72rem;
+            color: var(--mint);
+            margin-top: 3px;
+        }
+
+        /* Detalle de Mesa */
+        .detail-panel {
+            background: rgba(4, 30, 22, 0.92);
+            border: 1px solid rgba(110, 231, 183, 0.38);
+            border-radius: 18px;
+            padding: 20px;
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(110, 231, 183, 0.25);
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .detail-header h3 {
+            font-family: 'Cinzel', serif;
+            color: var(--gold-accent);
+            font-size: 1.15rem;
+        }
+
+        .guest-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+            gap: 10px;
+            list-style: none;
+        }
+
+        .guest-list li {
+            background: rgba(2, 13, 10, 0.78);
+            border: 1px solid rgba(110, 231, 183, 0.22);
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .guest-list li.highlight-guest {
+            border-color: var(--gold-accent);
+            background: rgba(16, 185, 129, 0.28);
+            color: var(--gold-accent);
+            font-weight: 700;
+        }
+
+        /* Modal Pase Encantado */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(1, 11, 8, 0.85);
+            backdrop-filter: blur(5px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 18px;
+            z-index: 999;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+            animation: fadeIn 0.25s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .enchanted-pass {
+            background: radial-gradient(circle at top, #064e3b 0%, #042419 65%, #020d0a 100%);
+            border: 1.5px solid var(--gold-accent);
+            border-radius: 24px;
+            max-width: 430px;
+            width: 100%;
+            padding: 26px 22px;
+            text-align: center;
+            box-shadow: 0 0 36px rgba(16, 185, 129, 0.35);
+        }
+
+        .pass-tag {
+            display: inline-block;
+            background: rgba(16, 185, 129, 0.18);
+            border: 1px solid var(--mint);
+            color: var(--mint);
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .enchanted-pass h2 {
+            font-family: 'Cinzel', serif;
+            color: #f0fdf4;
+            font-size: 1.45rem;
+            margin-bottom: 6px;
+        }
+
+        .pass-table-box {
+            background: rgba(2, 13, 10, 0.82);
+            border: 1px solid rgba(110, 231, 183, 0.45);
+            border-radius: 16px;
+            padding: 16px;
+            margin: 16px 0;
+        }
+
+        .pass-table-name {
+            font-family: 'Cinzel', serif;
+            color: var(--gold-accent);
+            font-size: 1.35rem;
+            font-weight: 700;
+        }
+
+        .pass-seat {
+            color: var(--mint);
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-top: 4px;
+        }
+
+        .pass-route {
+            font-size: 0.86rem;
+            color: #d1fae5;
+            line-height: 1.5;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed rgba(110, 231, 183, 0.25);
+        }
+
+        .pass-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .btn-forest {
+            background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+            color: #f0fdf4;
+            border: 1px solid var(--mint);
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--gold-accent);
+            border: 1px solid var(--gold-border);
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: block;
+        }
+
+        .nav-back {
+            text-align: center;
+            margin-top: 24px;
+        }
+
+        @media (max-width: 720px) {
+            .main-hall {
+                grid-template-columns: 1fr;
+            }
+            .aisle-center {
+                writing-mode: horizontal-tb;
+                padding: 4px 0;
+            }
+            .entrance-row {
+                grid-template-columns: 1fr;
+            }
+            .glass-door {
+                order: 2;
+            }
+            .entrance-right-round {
+                order: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="fireflies"></div>
+
+<div class="container">
+    <header>
+        <h1>Rossibel Alejandra</h1>
+        <p>Bosque Encantado • Ubicación de Mesas</p>
+    </header>
+
+    <div class="search-box">
+        <label for="guestSearch">Escribe tu nombre para descubrir tu Pase Encantado</label>
+        <div class="search-input-wrap">
+            <input type="text" id="guestSearch" placeholder="Ej: Oriana, González, Prof. Ángel..." autocomplete="off">
+        </div>
+        <div class="search-results" id="searchResults"></div>
+    </div>
+
+    <div class="salon-wrapper">
+        <div class="salon-title">Mapa del Salón • Bosque Encantado</div>
+        <div class="salon-hint">Toca cualquiera de las 10 mesas rectangulares para ver sus integrantes</div>
+
+        <div class="salon-map" id="salonMap">
+            <div class="zone-back">
+                <div class="dj-booth">Sonido &amp; DJ (Esquina al Fondo)</div>
+            </div>
+
+            <div class="main-hall">
+                <div class="hall-wing">
+                    <div class="zone-label">Lado Izquierdo • Mesas 1 a 4</div>
+                    <div class="grid-left-4" id="wingLeft4"></div>
+                </div>
+
+                <div class="aisle-center">Paso al Salón</div>
+
+                <div class="hall-wing">
+                    <div class="zone-label">Lado Derecho • Mesas 5 a 10</div>
+                    <div class="grid-right-6" id="wingRight6"></div>
+                </div>
+            </div>
+
+            <div class="entrance-row">
+                <div class="glass-door">
+                    <strong>Puerta de Vidrio</strong>
+                    <span>Entrada Principal (Al entrar, 3 mesas redondas a la derecha)</span>
+                </div>
+
+                <div class="entrance-right-round">
+                    <div class="zone-label">Derecha Entrada • 3 Mesas Redondas (Área Libre)</div>
+                    <div class="round-grid" id="entranceRound3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="detail-panel">
+        <div class="detail-header">
+            <h3 id="detailTitle">Selecciona una mesa rectangular en el plano</h3>
+            <span id="detailCount" style="color: var(--mint); font-size: 0.9rem;">97 personas registradas</span>
+        </div>
+        <ul class="guest-list" id="guestList">
+            <li>Busca tu nombre arriba o toca una mesa rectangular (1 a 10) para ver la lista asignada.</li>
+        </ul>
+    </div>
+
+    <div class="nav-back">
+        <a href="galeria.html" class="btn-forest">Ir a la Galería de Rossibel</a>
+    </div>
+</div>
+
+<!-- Modal Pase Encantado -->
+<div class="modal-backdrop" id="passModal">
+    <div class="enchanted-pass">
+        <span class="pass-tag">Pase Encantado • XV Años</span>
+        <h2 id="passGuestName">Invitado</h2>
+        <p style="color:#d1fae5; font-size:0.88rem;">¡Qué alegría celebrarte esta noche junto a Rossibel Alejandra!</p>
+
+        <div class="pass-table-box">
+            <div class="pass-table-name" id="passTableName">Mesa 1</div>
+            <div class="pass-seat" id="passSeatNum">Puesto #1</div>
+            <div class="pass-route" id="passRouteText">Indicaciones desde la puerta de vidrio</div>
+        </div>
+
+        <div class="pass-actions">
+            <button class="btn-forest" id="btnViewOnMap">Ver mi mesa iluminada en el plano</button>
+            <a href="galeria.html" class="btn-outline">Ir a la Galería en Vivo</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const mesasRectangulares = [
+        // Lado Izquierdo al incorporarse al salón (Mesas 1 a 4)
+        {
+            id: "M1",
+            nombre: "Mesa 1",
+            zona: "Salón • Lado Izquierdo",
+            indicacion: "Pasa la puerta de vidrio, incorpórate al salón principal y ubícala en el lado izquierdo.",
+            invitados: [
+                "Leonardo", "Jesús Eduardo", "Aaron", "Victoria", "Oriana Montero",
+                "Whismeilys Querales", "Oriana Mendoza", "Deiber Gómez", "Emmanuel González", "Sofía Sisiruca"
+            ]
+        },
+        {
+            id: "M2",
+            nombre: "Mesa 2",
+            zona: "Salón • Lado Izquierdo",
+            indicacion: "Pasa la puerta de vidrio, incorpórate al salón principal y ubícala en el lado izquierdo.",
+            invitados: [
+                "Roa", "Velazco", "Juan", "Dadier", "Atacho",
+                "Alejandro", "Leonella", "Diego", "Arantza", "José L. Sarmiento"
+            ]
+        },
+        {
+            id: "M3",
+            nombre: "Mesa 3",
+            zona: "Salón • Lado Izquierdo",
+            indicacion: "Pasa la puerta de vidrio, incorpórate al salón principal y ubícala en el lado izquierdo.",
+            invitados: [
+                "Gabriel", "Kenyer", "Ernesto", "Beatriz", "Emily",
+                "Kamila", "Isabella", "Ángel", "Miguel", "Carlos Pérez Tuto"
+            ]
+        },
+        {
+            id: "M4",
+            nombre: "Mesa 4",
+            zona: "Salón • Lado Izquierdo",
+            indicacion: "Pasa la puerta de vidrio, incorpórate al salón principal y ubícala hacia el fondo izquierdo.",
+            invitados: [
+                "Leande", "Karliany", "Liam", "Joselin Rodríguez", "Jaime Rodríguez",
+                "Jonnathan García", "Meybi", "C. Cham", "Wilfredo", "Wilmar"
+            ]
+        },
+
+        // Lado Derecho al incorporarse al salón (Mesas 5 a 10)
+        {
+            id: "M5",
+            nombre: "Mesa 5",
+            zona: "Salón • Lado Derecho",
+            indicacion: "Pasa la puerta de vidrio, incorpórate al salón principal y ubícala en el lado derecho.",
+            invitados: [
+                "Romer", "Keila", "Rosmar", "Roxana", "Mía",
+                "Jesús Chucho", "Mary", "Jesús Junior", "Pastor", "Néstor Pastran"
+            ]
+        },
+        {
+            id: "M6",
+            nombre: "Mesa 6",
+            zona: "Salón • Lado Derecho",
+            indicacion: "Pasa la puerta de vidrio, incorpórate al salón principal y ubícala en el lado derecho.",
+            invitados: [
+                "Roseth", "José Gallardo", "José Junior", "Gerardo", "Paola",
+                "Carlos de Pablo", "Carli", "Reinaldo", "Lionel", "Luis Gabriel"
+            ]
+        },
+        {
+            id: "M7",
+            nombre: "Mesa 7",
+            zona: "Salón • Lado Derecho",
+            indicacion: "Pasa la puerta de vidrio, incorpórate al salón principal y ubícala en el lado derecho.",
+            invitados: [
+                "Gladys", "Gerardo", "Geglys", "Giraldo", "Jorge",
+                "Sarita", "Nazareth", "Freddy", "Jesús Querales", "Willendy Querales"
+            ]
+        },
+        {
+            id: "M8",
+            nombre: "Mesa 8",
+            zona: "Salón • Lado Derecho",
+            indicacion: "Pasa la puerta de vidrio, incorpórate al salón principal y ubícala en el lado derecho.",
+            nota: "11 registrados (1 asistencia por confirmar)",
+            invitados: [
+                "Gerardo", "Farid", "Valentina", "Yelitza", "Carolina",
+                "Yely", "Katherin", "Daniel Gutiérrez", "Edward", "Marli", "Kleiber"
+            ]
+        },
+        {
+            id: "M9",
+            nombre: "Mesa 9",
+            zona: "Salón • Lado Derecho",
+            indicacion: "Pasa la puerta de vidrio, incorpórate al salón principal y ubícala hacia el fondo derecho.",
+            invitados: [
+                "Jorvic", "Valeria", "Johely", "Edwar Borges", "Kaiber",
+                "Glenda", "Jorif", "Enri", "José Daniel", "Robert"
+            ]
+        },
+        {
+            id: "M10",
+            nombre: "Mesa 10",
+            zona: "Salón • Lado Derecho",
+            indicacion: "Pasa la puerta de vidrio, incorpórate al salón principal y ubícala hacia el fondo derecho (cerca del DJ).",
+            nota: "6 registrados • 4 puestos libres",
+            invitados: [
+                "Prof. Ángel", "Isabel Segura", "Yelitza Jiménez", "Raúl", "Prof. Betty", "Prof. Erlin"
+            ]
+        }
+    ];
+
+    const entranceRound3El = document.getElementById("entranceRound3");
+    const wingLeft4El = document.getElementById("wingLeft4");
+    const wingRight6El = document.getElementById("wingRight6");
+    const salonMapEl = document.getElementById("salonMap");
+    const searchInput = document.getElementById("guestSearch");
+    const searchResultsEl = document.getElementById("searchResults");
+    const passModal = document.getElementById("passModal");
+
+    let pendingSelection = null;
+
+    function renderMesas() {
+        // 3 mesas redondas sin invitados asignados a la derecha de la puerta de vidrio
+        [1, 2, 3].forEach(num => {
+            const roundCard = document.createElement("div");
+            roundCard.className = "table-card table-round";
+            roundCard.innerHTML = `
+                <div class="table-num">Redonda ${num}</div>
+                <div class="table-sub">Sin asignar</div>
+            `;
+            entranceRound3El.appendChild(roundCard);
+        });
+
+        // 10 mesas rectangulares (1-4 izquierda, 5-10 derecha)
+        mesasRectangulares.forEach(mesa => {
+            const card = document.createElement("div");
+            card.className = "table-card table-rect";
+            card.dataset.id = mesa.id;
+            card.innerHTML = `
+                <div class="table-num">${mesa.nombre}</div>
+                <div class="table-sub">${mesa.invitados.length} registrados</div>
+            `;
+            card.addEventListener("click", () => seleccionarMesa(mesa.id));
+
+            if (mesa.zona.includes("Izquierdo")) {
+                wingLeft4El.appendChild(card);
+            } else {
+                wingRight6El.appendChild(card);
+            }
+        });
+    }
+
+    function seleccionarMesa(mesaId, invitadoBuscado = "") {
+        salonMapEl.classList.add("has-selection");
+        document.querySelectorAll(".table-rect").forEach(el => {
+            el.classList.toggle("active", el.dataset.id === mesaId);
+        });
+
+        const mesa = mesasRectangulares.find(m => m.id === mesaId);
+        if (!mesa) return;
+
+        document.getElementById("detailTitle").textContent = `${mesa.nombre} — ${mesa.zona}`;
+        document.getElementById("detailCount").textContent = mesa.nota || `${mesa.invitados.length} registrados`;
+
+        const listEl = document.getElementById("guestList");
+        listEl.innerHTML = "";
+
+        mesa.invitados.forEach((nombre, i) => {
+            const li = document.createElement("li");
+            const coincide = invitadoBuscado && nombre.toLowerCase().includes(invitadoBuscado.toLowerCase());
+            if (coincide) li.classList.add("highlight-guest");
+            li.innerHTML = `<span>${nombre}</span><small style="opacity:0.75;">#${i + 1}</small>`;
+            listEl.appendChild(li);
+        });
+
+        if (mesa.id === "M10") {
+            for (let f = 1; f <= 4; f++) {
+                const freeLi = document.createElement("li");
+                freeLi.style.opacity = "0.55";
+                freeLi.style.borderStyle = "dashed";
+                freeLi.innerHTML = `<span>Puesto libre</span><small>Disponible</small>`;
+                listEl.appendChild(freeLi);
+            }
+        }
+    }
+
+    function abrirPaseEncantado(invitado, puesto, mesa) {
+        document.getElementById("passGuestName").textContent = invitado;
+        document.getElementById("passTableName").textContent = mesa.nombre;
+        document.getElementById("passSeatNum").textContent = `Registro #${puesto} • ${mesa.zona}`;
+        document.getElementById("passRouteText").textContent = `🧭 ${mesa.indicacion}`;
+        pendingSelection = { mesaId: mesa.id, invitado };
+        passModal.classList.add("open");
+    }
+
+    document.getElementById("btnViewOnMap").addEventListener("click", () => {
+        passModal.classList.remove("open");
+        if (pendingSelection) {
+            seleccionarMesa(pendingSelection.mesaId, pendingSelection.invitado);
+        }
+    });
+
+    passModal.addEventListener("click", (e) => {
+        if (e.target === passModal) passModal.classList.remove("open");
+    });
+
+    searchInput.addEventListener("input", () => {
+        const query = searchInput.value.trim().toLowerCase();
+        searchResultsEl.innerHTML = "";
+
+        if (query.length < 2) return;
+
+        const coincidencias = [];
+        mesasRectangulares.forEach(mesa => {
+            mesa.invitados.forEach((inv, idx) => {
+                if (inv.toLowerCase().includes(query)) {
+                    coincidencias.push({ invitado: inv, puesto: idx + 1, mesa });
+                }
+            });
+        });
+
+        if (coincidencias.length === 0) {
+            searchResultsEl.innerHTML = `<div style="text-align:center; color:#d1fae5; font-size:0.9rem;">No encontramos ese nombre. Prueba con otro nombre o apellido.</div>`;
+            return;
+        }
+
+        coincidencias.slice(0, 8).forEach(item => {
+            const div = document.createElement("div");
+            div.className = "result-item";
+            div.innerHTML = `
+                <div>
+                    <strong>${item.invitado}</strong><br>
+                    <small style="color:var(--mint);">${item.mesa.zona} • #${item.puesto}</small>
+                </div>
+                <span class="result-badge">${item.mesa.nombre}</span>
+            `;
+            div.addEventListener("click", () => {
+                abrirPaseEncantado(item.invitado, item.puesto, item.mesa);
+            });
+            searchResultsEl.appendChild(div);
+        });
+    });
+
+    renderMesas();
+</script>
+</body>
+</html>
