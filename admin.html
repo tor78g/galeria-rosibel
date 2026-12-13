@@ -78,6 +78,11 @@
             box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
         }
 
+        .login-box button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
         #loginError {
             color: #ef4444;
             font-size: 0.85rem;
@@ -345,7 +350,7 @@
             <form id="loginForm">
                 <input type="text" id="adminUser" placeholder="Usuario" required>
                 <input type="password" id="adminPassword" placeholder="Contraseña" required>
-                <button type="submit">Entrar al Panel 🔒</button>
+                <button type="submit" id="loginSubmitBtn">Entrar al Panel 🔒</button>
                 <div id="loginError">Usuario o contraseña incorrectos.</div>
             </form>
         </div>
@@ -388,42 +393,8 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
         import { getFirestore, collection, query, where, onSnapshot, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-
-        // CREDENCIALES CONFIGURADAS (Usuario: rafael / Clave: 1947)
-        const ADMIN_USER = "rafael";
-        const ADMIN_PASS = "1947";
-
-        const loginOverlay = document.getElementById('loginOverlay');
-        const loginForm = document.getElementById('loginForm');
-        const adminUser = document.getElementById('adminUser');
-        const adminPassword = document.getElementById('adminPassword');
-        const loginError = document.getElementById('loginError');
-        const adminMainContent = document.getElementById('adminMainContent');
-        const logoutBtn = document.getElementById('logoutBtn');
-
-        // Verificar si ya inició sesión en esta pestaña
-        if (sessionStorage.getItem("adminLoggedIn") === "true") {
-            loginOverlay.style.display = 'none';
-            adminMainContent.style.display = 'block';
-        }
-
-        loginForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            if (adminUser.value.trim().toLowerCase() === ADMIN_USER && adminPassword.value === ADMIN_PASS) {
-                sessionStorage.setItem("adminLoggedIn", "true");
-                loginOverlay.style.display = 'none';
-                adminMainContent.style.display = 'block';
-            } else {
-                loginError.style.display = 'block';
-                adminPassword.value = '';
-            }
-        });
-
-        logoutBtn.addEventListener('click', () => {
-            sessionStorage.removeItem("adminLoggedIn");
-            location.reload();
-        });
 
         const firebaseConfig = {
             apiKey: "AIzaSyCTjyrFGjq5zr5hqnMT3qZX4sNuWZT3AJQ",
@@ -435,7 +406,61 @@
         };
 
         const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
         const db = getFirestore(app);
+
+        // Usuario aceptado en pantalla (insensible a mayúsculas, igual que tu código original)
+        const ADMIN_USER = "rafael";
+        const ADMIN_EMAIL = "admin@rosibel15.com";
+
+        const loginOverlay = document.getElementById('loginOverlay');
+        const loginForm = document.getElementById('loginForm');
+        const adminUser = document.getElementById('adminUser');
+        const adminPassword = document.getElementById('adminPassword');
+        const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+        const loginError = document.getElementById('loginError');
+        const adminMainContent = document.getElementById('adminMainContent');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        // Detectar sesión activa en Firebase Auth
+        onAuthStateChanged(auth, (user) => {
+            if (user && user.email === ADMIN_EMAIL) {
+                loginOverlay.style.display = 'none';
+                adminMainContent.style.display = 'block';
+            } else {
+                adminMainContent.style.display = 'none';
+                loginOverlay.style.display = 'flex';
+            }
+        });
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (adminUser.value.trim().toLowerCase() !== ADMIN_USER) {
+                loginError.style.display = 'block';
+                adminPassword.value = '';
+                return;
+            }
+
+            try {
+                loginSubmitBtn.disabled = true;
+                loginSubmitBtn.textContent = "Verificando...";
+                await signInWithEmailAndPassword(auth, ADMIN_EMAIL, adminPassword.value.trim() + "00");
+                loginError.style.display = 'none';
+                adminUser.value = '';
+                adminPassword.value = '';
+            } catch (error) {
+                console.error("Error de autenticación:", error);
+                loginError.style.display = 'block';
+                adminPassword.value = '';
+            } finally {
+                loginSubmitBtn.disabled = false;
+                loginSubmitBtn.textContent = "Entrar al Panel 🔒";
+            }
+        });
+
+        logoutBtn.addEventListener('click', async () => {
+            await signOut(auth);
+        });
 
         // Control de Pestañas
         const tabPendientesBtn = document.getElementById('tabPendientesBtn');
@@ -499,8 +524,8 @@
                 card.innerHTML = `
                     <img src="${data.imageUrl}" alt="Foto pendiente" class="preview-trigger">
                     <div class="card-body">
-                        <h3>${escapeHtml(data.senderName)}</h3>
-                        <p>"${escapeHtml(data.message)}"</p>
+                        <h3>${escapeHtml(data.senderName || 'Invitado')}</h3>
+                        <p>"${escapeHtml(data.message || '')}"</p>
                     </div>
                     <div class="card-actions">
                         <button class="btn-approve" data-id="${docSnap.id}">Aprobar ✨</button>
@@ -513,12 +538,22 @@
                 });
 
                 card.querySelector('.btn-approve').addEventListener('click', async () => {
-                    await updateDoc(doc(db, "fotos", docSnap.id), { status: "approved" });
+                    try {
+                        await updateDoc(doc(db, "fotos", docSnap.id), { status: "approved" });
+                    } catch (err) {
+                        console.error("Error al aprobar:", err);
+                        alert("Error de permisos al aprobar la foto.");
+                    }
                 });
 
                 card.querySelector('.btn-delete').addEventListener('click', async () => {
                     if (confirm("¿Estás seguro de rechazar y eliminar esta foto?")) {
-                        await deleteDoc(doc(db, "fotos", docSnap.id));
+                        try {
+                            await deleteDoc(doc(db, "fotos", docSnap.id));
+                        } catch (err) {
+                            console.error("Error al rechazar:", err);
+                            alert("Error de permisos al eliminar la foto.");
+                        }
                     }
                 });
 
@@ -543,8 +578,8 @@
                 card.innerHTML = `
                     <img src="${data.imageUrl}" alt="Foto aprobada" class="preview-trigger">
                     <div class="card-body">
-                        <h3>${escapeHtml(data.senderName)}</h3>
-                        <p>"${escapeHtml(data.message)}"</p>
+                        <h3>${escapeHtml(data.senderName || 'Invitado')}</h3>
+                        <p>"${escapeHtml(data.message || '')}"</p>
                     </div>
                     <div class="card-actions">
                         <button class="btn-revert" data-id="${docSnap.id}">Revertir ↩️</button>
@@ -558,13 +593,23 @@
 
                 card.querySelector('.btn-revert').addEventListener('click', async () => {
                     if (confirm("¿Deseas devolver esta foto a pendientes?")) {
-                        await updateDoc(doc(db, "fotos", docSnap.id), { status: "pending" });
+                        try {
+                            await updateDoc(doc(db, "fotos", docSnap.id), { status: "pending" });
+                        } catch (err) {
+                            console.error("Error al revertir:", err);
+                            alert("Error de permisos al revertir la foto.");
+                        }
                     }
                 });
 
                 card.querySelector('.btn-delete').addEventListener('click', async () => {
                     if (confirm("¿Estás seguro de eliminar permanentemente esta foto de la galería?")) {
-                        await deleteDoc(doc(db, "fotos", docSnap.id));
+                        try {
+                            await deleteDoc(doc(db, "fotos", docSnap.id));
+                        } catch (err) {
+                            console.error("Error al eliminar:", err);
+                            alert("Error de permisos al eliminar la foto.");
+                        }
                     }
                 });
 
@@ -574,7 +619,7 @@
 
         function escapeHtml(text) {
             const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
-            return text.replace(/[&<>"']/g, m => map[m]);
+            return String(text).replace(/[&<>"']/g, m => map[m]);
         }
     </script>
 </body>
